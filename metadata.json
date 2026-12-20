@@ -1,0 +1,6 @@
+{
+  "name": "JSA Verification PO.6",
+  "description": "AI-powered Job Safety Analysis (JSA) document verification and PO.6 Work Permit Check Sheet generator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

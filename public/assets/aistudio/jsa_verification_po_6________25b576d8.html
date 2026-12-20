@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSA Verification PO.6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- เพิ่มไลบรารี PDF.js สำหรับ Render PDF ป้องกัน Chrome บล็อก -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- เพิ่มไลบรารี html2pdf สำหรับการดาวน์โหลดเอกสาร PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Sarabun', 'Inter', sans-serif; 
+            background-color: #f8fafc; /* พื้นหลังสีเทาอมฟ้าอ่อนๆ สบายตา */
+        }
+        
+        /* Smooth Spinner */
+        .spinner {
+            border: 3px solid rgba(79, 70, 229, 0.1);
+            width: 36px; height: 36px; border-radius: 50%;
+            border-left-color: #4f46e5;
+            animation: spin 1s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Glassmorphism effects */
+        .glass-header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden selection:bg-indigo-100 selection:text-indigo-900">
+
+    <header class="glass-header text-white shadow-lg shadow-indigo-900/10 z-20 sticky top-0 flex-shrink-0">
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-blue-400 to-indigo-500 w-10 h-10 rounded-xl flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-shield-halved text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-100 to-indigo-200 tracking-wide">JSA Verification PO.6</h1>
+                    <p class="text-[10px] text-indigo-300 font-medium tracking-wider uppercase">AI Document Analysis</p>
+                </div>
+            </div>
+            <button onclick="openPasswordModal()" class="bg-white/10 hover:bg-white/20 border border-white/10 px-4 py-2 rounded-xl text-sm transition-all duration-300 font-medium flex items-center gap-2 backdrop-blur-sm">
+                <i class="fa-solid fa-sliders text-indigo-300"></i> <span class="hidden sm:inline">ตั้งค่าหลักเกณฑ์</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-hidden p-3 md:p-5 lg:p-6 flex flex-col w-full bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNlMmU4ZjAiLz48L3N2Zz4=')]">
+        <div class="w-full h-full overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-12 gap-5 lg:gap-6 items-stretch pb-10 lg:pb-0">
+            
+            <!-- Left Column: Input & Upload -->
+            <div class="lg:col-span-4 xl:col-span-3 bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 p-5 lg:p-6 flex flex-col gap-5 lg:gap-6 lg:h-full lg:overflow-y-auto transition-all">
+                <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                    <h2 class="font-bold text-lg text-slate-800">นำเข้าเอกสาร</h2>
+                    <div class="ml-auto mt-2 sm:mt-0">
+                        <button onclick="downloadTemplate()" class="text-[11px] sm:text-xs flex items-center gap-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg transition-colors font-semibold border border-slate-200">
+                            <i class="fa-solid fa-file-word text-blue-600"></i> โหลดฟอร์ม JSA
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="drop-zone" class="group border-2 border-dashed border-indigo-200 rounded-2xl p-6 lg:p-8 text-center bg-indigo-50/30 hover:bg-indigo-50 hover:border-indigo-400 transition-all duration-300 cursor-pointer relative overflow-hidden flex-shrink-0">
+                    <input type="file" id="file-upload" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept="image/*,application/pdf">
+                    <div id="upload-content" class="transition-transform duration-300 group-hover:scale-105">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-indigo-50 group-hover:shadow-md transition-shadow">
+                            <i class="fa-solid fa-file-arrow-up text-3xl text-indigo-400 group-hover:text-indigo-600 transition-colors"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">ลากไฟล์มาวาง หรือ คลิกเพื่อเลือกไฟล์</p>
+                        <p class="text-xs text-slate-400 mt-2 font-medium">รองรับเฉพาะ PDF, JPG, PNG</p>
+                    </div>
+                    
+                    <div id="file-preview-container" class="hidden flex flex-col items-center">
+                        <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-sm border border-slate-100">
+                            <i class="fa-solid fa-file-pdf text-4xl text-rose-500 hidden" id="pdf-icon"></i>
+                            <img id="image-preview" class="max-h-12 object-contain hidden" />
+                        </div>
+                        <p id="file-name" class="text-sm font-semibold text-indigo-700 truncate w-full px-4"></p>
+                        <p class="text-xs text-slate-400 mt-1">คลิกเพื่อเปลี่ยนไฟล์</p>
+                    </div>
+                </div>
+
+                <!-- Document Preview Area -->
+                <div id="full-preview-container" class="hidden w-full border border-slate-200 rounded-2xl overflow-hidden bg-slate-50 flex-col shadow-inner">
+                    <div class="bg-slate-100/50 text-slate-600 text-xs font-semibold px-4 py-2.5 flex justify-between items-center border-b border-slate-200">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-eye text-indigo-400"></i> ตัวอย่างเอกสาร</span>
+                    </div>
+                    <div class="p-3 flex justify-center bg-slate-100/30 overflow-hidden w-full relative">
+                        <img id="full-img-preview" class="hidden w-full h-auto max-h-[350px] object-contain rounded-xl border border-slate-200 shadow-sm bg-white" />
+                        <canvas id="pdf-canvas-preview" class="hidden w-full h-auto max-h-[350px] object-contain rounded-xl border border-slate-200 shadow-sm bg-white"></canvas>
+                        
+                        <div id="pdf-loading" class="hidden absolute inset-0 flex items-center justify-center bg-slate-50/80 backdrop-blur-sm z-10 rounded-xl">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="analyze-btn" onclick="analyzeDocument()" class="group relative w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 flex justify-center items-center gap-2 overflow-hidden">
+                    <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
+                    <i class="fa-solid fa-wand-magic-sparkles relative z-10"></i> 
+                    <span class="relative z-10">ตรวจสอบและวิเคราะห์เอกสาร</span>
+                </button>
+
+                <div id="loading-state" class="hidden flex-col items-center justify-center py-6 text-indigo-600">
+                    <div class="spinner mb-4"></div>
+                    <p class="text-sm font-semibold animate-pulse" id="loading-text">ระบบ AI กำลังวิเคราะห์ JSA...</p>
+                    <p class="text-[10px] text-slate-400 mt-2">อาจใช้เวลาสักครู่ กรุณารอ</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Results -->
+            <div class="lg:col-span-8 xl:col-span-9 bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 p-0 flex flex-col min-h-[600px] lg:min-h-0 lg:h-full overflow-hidden relative">
+                
+                <div class="bg-white border-b border-slate-100 p-4 lg:p-5 px-5 lg:px-6 flex flex-wrap justify-between items-center gap-3 z-10 flex-shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100"><i class="fa-solid fa-list-check"></i></div>
+                        <div>
+                            <h2 class="font-bold text-lg text-slate-800">ผลการวิเคราะห์ & Check Sheet</h2>
+                            <p class="text-xs text-slate-500">PO.6 Verification Results</p>
+                        </div>
+                    </div>
+                    <div id="status-badge-container" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200">
+                        <div id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></div>
+                        <span id="status-badge" class="text-xs font-bold text-slate-600">รอรับเอกสาร</span>
+                    </div>
+                </div>
+                
+                <div id="results-container" class="p-5 lg:p-8 overflow-y-auto flex-1 hidden bg-slate-50/30">
+                    
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 lg:gap-6 mb-6 lg:mb-8">
+                        <!-- Section 1: PPE -->
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 lg:p-5 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center gap-3 mb-4 border-b border-slate-100 pb-3">
+                                <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-helmet-safety"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800">1. อุปกรณ์ความปลอดภัย (PPE)</h3>
+                                    <p class="text-[10px] text-orange-500 font-medium">เฉพาะรายการที่ติ๊ก (☑)</p>
+                                </div>
+                            </div>
+                            <ul id="ppe-list" class="space-y-2 ml-1 text-sm"></ul>
+                        </div>
+
+                        <!-- Section 2: Equipment -->
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 lg:p-5 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center gap-3 mb-4 border-b border-slate-100 pb-3">
+                                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-wrench"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800">2. เครื่องมือไฟฟ้า/เครื่องยนต์</h3>
+                                    <p class="text-[10px] text-sky-500 font-medium">ที่ต้องแนบใบตรวจสภาพ</p>
+                                </div>
+                            </div>
+                            <ul id="equipment-list" class="space-y-2 ml-1 text-sm"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Legal Docs -->
+                    <div class="mb-6 lg:mb-8 bg-white border border-slate-200 rounded-2xl p-4 lg:p-5 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex items-center gap-3 mb-4 border-b border-slate-100 pb-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-500 flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-scale-balanced"></i></div>
+                            <div>
+                                <h3 class="font-bold text-slate-800">3. เอกสารที่ต้องแนบตามกฎหมาย</h3>
+                                <p class="text-[10px] text-purple-500 font-medium">วิเคราะห์จากลักษณะงานเทียบกับเกณฑ์</p>
+                            </div>
+                        </div>
+                        <div id="legal-list" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Section 4: Check Sheet -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 lg:p-5 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-clipboard-check"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800">4. สรุป Check Sheet สำหรับเปิด Work Permit</h3>
+                                    <p class="text-[10px] text-emerald-600 font-medium">คลิกเพื่อเช็ครายการที่เตรียมพร้อมแล้ว</p>
+                                </div>
+                            </div>
+                            <button id="download-pdf-btn" onclick="downloadCheckSheet()" class="hidden bg-emerald-100 hover:bg-emerald-200 text-emerald-700 px-4 py-2 rounded-xl text-sm font-bold transition items-center gap-2 shadow-sm border border-emerald-200">
+                                <i class="fa-solid fa-file-pdf"></i> โหลด PDF
+                            </button>
+                        </div>
+                        
+                        <div id="check-sheet-print-area" class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                            <h2 id="print-title" class="hidden text-xl font-bold text-center py-6 text-slate-800 border-b border-slate-200 bg-slate-50" style="font-family: 'Sarabun', sans-serif;">
+                                JSA Verification PO.6<br>
+                                <span class="text-sm font-normal text-slate-500 mt-1 block">Check Sheet สำหรับตรวจสอบเอกสาร Work Permit</span>
+                            </h2>
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th scope="col" class="px-5 py-4 w-16 text-center">สถานะ</th>
+                                        <th scope="col" class="px-5 py-4">รายการเอกสาร / การเตรียมการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="check-sheet-body" class="divide-y divide-slate-100 bg-white">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <!-- Empty State -->
+                <div id="empty-state" class="flex-1 flex flex-col items-center justify-center text-slate-400 p-10 h-full bg-slate-50/30">
+                    <div class="w-32 h-32 bg-slate-100 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa-regular fa-folder-open text-6xl text-slate-300"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-700 mb-2">ยังไม่มีข้อมูลการวิเคราะห์</h3>
+                    <p class="text-sm text-slate-500 max-w-sm text-center">กรุณาอัปโหลดเอกสาร JSA ทางด้านซ้ายและกดปุ่มวิเคราะห์ เพื่อให้ AI สรุปข้อมูล PO.6 ออกมาเป็น Check Sheet</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Password Modal -->
+    <div id="password-modal" class="fixed inset-0 bg-slate-900/60 hidden z-[60] items-center justify-center p-4 backdrop-blur-sm transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 text-center transform scale-95 transition-all duration-300" id="password-modal-box">
+            <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner border border-indigo-100"><i class="fa-solid fa-lock"></i></div>
+            <h3 class="font-bold text-xl text-slate-800 mb-2">Admin Security</h3>
+            <p class="text-sm text-slate-500 mb-6">กรุณากรอกรหัสผ่านเพื่อเข้าสู่การตั้งค่ากฎหมาย</p>
+            
+            <input type="password" id="admin-password" onkeypress="if(event.key === 'Enter') verifyPassword()" class="w-full text-center tracking-[0.5em] font-bold border-2 border-slate-200 rounded-xl px-4 py-3.5 mb-6 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all text-slate-700" placeholder="••••••">
+            
+            <div class="flex gap-3">
+                <button onclick="closePasswordModal()" class="flex-1 bg-slate-100 text-slate-600 px-4 py-3 rounded-xl font-bold hover:bg-slate-200 transition-colors">ยกเลิก</button>
+                <button onclick="verifyPassword()" class="flex-1 bg-indigo-600 text-white px-4 py-3 rounded-xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-600/30 transition-all hover:-translate-y-0.5">ยืนยันรหัส</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 hidden z-[55] items-center justify-center backdrop-blur-sm p-4 transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh] transform scale-95 transition-all duration-300" id="settings-modal-box">
+            <div class="bg-slate-50 border-b border-slate-200 p-5 px-6 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600"><i class="fa-solid fa-gavel"></i></div>
+                    <h3 class="font-bold text-lg text-slate-800">ตั้งค่าหลักเกณฑ์กฎหมาย (PO.6)</h3>
+                </div>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200 transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1 bg-white">
+                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 mb-4 flex items-start gap-3">
+                    <i class="fa-solid fa-circle-info text-indigo-500 mt-1"></i>
+                    <p class="text-sm text-indigo-800 leading-relaxed">แก้ไขหลักเกณฑ์ในรูปแบบ JSON ด้านล่าง ข้อมูลนี้ AI จะใช้อ้างอิงในการดึงเอกสารมาแสดงใน Check Sheet ตามหมวดหมู่งานที่เจอ</p>
+                </div>
+                <textarea id="rules-editor" class="w-full h-[400px] p-5 border border-slate-300 rounded-2xl font-mono text-sm bg-slate-50 text-slate-700 focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 focus:outline-none transition-all shadow-inner leading-relaxed" spellcheck="false"></textarea>
+            </div>
+            <div class="border-t border-slate-200 p-5 px-6 bg-slate-50 flex justify-end gap-3">
+                <button onclick="resetRules()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm transition-colors">คืนค่าเริ่มต้น</button>
+                <button onclick="saveRules()" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-600/30 transition-all hover:-translate-y-0.5">บันทึกการตั้งค่า</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="msg-modal" class="fixed inset-0 bg-slate-900/60 hidden z-[70] items-center justify-center p-4 backdrop-blur-sm transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full text-center transform scale-95 transition-all duration-300" id="msg-modal-box">
+            <div id="msg-icon" class="text-5xl mb-4 flex justify-center"></div>
+            <h3 id="msg-title" class="font-bold text-xl text-slate-800 mb-2">Message</h3>
+            <p id="msg-text" class="text-sm text-slate-500 mb-8"></p>
+            <button onclick="closeMsgModal()" class="bg-slate-800 text-white px-6 py-3 rounded-xl font-bold hover:bg-slate-900 w-full shadow-lg shadow-slate-900/20 transition-all hover:-translate-y-0.5">ตกลงเข้าใจแล้ว</button>
+        </div>
+    </div>
+
+    <script>
+        // Setup PDF.js Worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // Default Rules Configuration
+        const DEFAULT_RULES = {
+            "งานอับอากาศ": [
+                "Cer.อบรมที่อับอากาศ", 
+                "ใบรับรองแพทย์ที่อับอากาศ", 
+                "แผนการช่วยเหลือ", 
+                "Cer. สอบเทียบ Gas Detector"
+            ],
+            "งานที่สูง": [
+                "Cer. ทำงานที่สูง", 
+                "ใบตรวจสภาพ Harness"
+            ],
+            "งานนั่งร้าน (ต่ำกว่า 4 เมตร)": [
+                "Cer.อบรมนั่งร้าน", 
+                "แบบตรวจสอบนั่งร้านก่อนใช้งาน (ทุกวัน) แนบใน Hi Work ตอนปิดงาน", 
+                "คู่มือนั่งร้าน (จากผู้ผลิต/ วิศวกรโยธา มี กว. จัดทำขึ้น)", 
+                "ใบตรวจสภาพ Harness"
+            ],
+            "งานนั่งร้าน (มากกว่า 4 เมตรขึ้นไป)": [
+                "คู่มือนั่งร้าน (จากผู้ผลิต/ วิศวกรโยธา มี กว. จัดทำขึ้น)", 
+                "ฟอร์มรายการข้อมูลการใช้งานและออกแบบนั่งร้าน", 
+                "เข้าข่ายข้อ 4,5 ในประกาศกรมสวัสฯ", 
+                "Cer.อบรมนั่งร้าน", 
+                "แบบตรวจสอบนั่งร้านก่อนใช้งาน (ทุกวัน) แนบใน Hi Work", 
+                "ใบตรวจสภาพ Harness"
+            ],
+            "งานขุดเจาะ": [
+                "คู่มือรถขุด (จากผู้ผลิต/วิศวกรเครื่องกล มี กว.) และรายงานการตรวจสอบ", 
+                "แบบโครงสร้างกันดินพัง (กรณีขุดเกิน 3 เมตรขึ้นไป)"
+            ],
+            "งานปั้นจั่น หรืองานยก (ชนิดอยู่กับที่)": [
+                "Cer. อบรมปั้นจั่นชนิดอยู่กับที่", 
+                "คู่มือปั้นจั่น (จากผู้ผลิต/วิศวกรเครื่องกล มี กว.)", 
+                "รายงาน ปจ.1"
+            ],
+            "งานปั้นจั่น หรืองานยก (ชนิดเคลื่อนที่)": [
+                "Cer. อบรมปั้นจั่นชนิดเคลื่อนที่", 
+                "คู่มือปั้นจั่น (จากผู้ผลิต/วิศวกรเครื่องกล มี กว.)", 
+                "รายงาน ปจ.2", 
+                "Lifting Plan"
+            ]
+        };
+
+        let currentFile = null;
+        let fileBase64 = null;
+        let fileMimeType = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRules();
+            setupFileUploader();
+        });
+
+        // Rules Management
+        function loadRules() {
+            const saved = localStorage.getItem('jsa_rules');
+            if (saved) {
+                try { document.getElementById('rules-editor').value = JSON.stringify(JSON.parse(saved), null, 4); } 
+                catch(e) { resetRules(); }
+            } else { resetRules(); }
+        }
+
+        function resetRules() {
+            document.getElementById('rules-editor').value = JSON.stringify(DEFAULT_RULES, null, 4);
+            saveRules(false);
+        }
+
+        function saveRules(showMsg = true) {
+            const val = document.getElementById('rules-editor').value;
+            try {
+                const parsed = JSON.parse(val);
+                localStorage.setItem('jsa_rules', JSON.stringify(parsed));
+                if(showMsg) {
+                    showMsgModal("สำเร็จ", "บันทึกเงื่อนไขกฎหมายเรียบร้อยแล้ว", "success");
+                    closeSettingsModal();
+                }
+            } catch (e) {
+                showMsgModal("ข้อผิดพลาด", "รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบวงเล็บ หรือเครื่องหมายลูกน้ำ", "error");
+            }
+        }
+
+        function getRulesObj() {
+            const saved = localStorage.getItem('jsa_rules');
+            return saved ? JSON.parse(saved) : DEFAULT_RULES;
+        }
+
+        // --- Modals Animation Helpers ---
+        function openModal(id, boxId) {
+            const modal = document.getElementById(id);
+            const box = document.getElementById(boxId);
+            modal.classList.remove('hidden');
+            // Allow display block to apply before animating opacity
+            setTimeout(() => {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal(id, boxId) {
+            const modal = document.getElementById(id);
+            const box = document.getElementById(boxId);
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // --- Password & Settings ---
+        function openPasswordModal() { 
+            const pwdInput = document.getElementById('admin-password');
+            pwdInput.value = '';
+            openModal('password-modal', 'password-modal-box');
+            setTimeout(() => pwdInput.focus(), 100);
+        }
+        function closePasswordModal() { closeModal('password-modal', 'password-modal-box'); }
+        
+        function verifyPassword() {
+            const pwd = document.getElementById('admin-password').value;
+            if (pwd === '666666') {
+                closePasswordModal();
+                setTimeout(() => openSettingsModal(), 300);
+            } else {
+                showMsgModal("รหัสผ่านไม่ถูกต้อง", "รหัสผ่านสำหรับเข้าถึงการตั้งค่าไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง", "error");
+                document.getElementById('admin-password').value = '';
+                document.getElementById('admin-password').focus();
+            }
+        }
+
+        function openSettingsModal() { openModal('settings-modal', 'settings-modal-box'); }
+        function closeSettingsModal() { closeModal('settings-modal', 'settings-modal-box'); }
+        
+        function showMsgModal(title, text, type = 'info') {
+            document.getElementById('msg-title').innerText = title;
+            document.getElementById('msg-text').innerText = text;
+            const icon = document.getElementById('msg-icon');
+            
+            if(type === 'error') {
+                icon.innerHTML = '<div class="w-20 h-20 rounded-full bg-red-50 text-red-500 flex items-center justify-center border-[6px] border-white shadow-[0_0_0_1px_rgba(239,68,68,0.2)]"><i class="fa-solid fa-xmark"></i></div>';
+            } else if(type === 'success') {
+                icon.innerHTML = '<div class="w-20 h-20 rounded-full bg-green-50 text-green-500 flex items-center justify-center border-[6px] border-white shadow-[0_0_0_1px_rgba(34,197,94,0.2)]"><i class="fa-solid fa-check"></i></div>';
+            } else {
+                icon.innerHTML = '<div class="w-20 h-20 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center border-[6px] border-white shadow-[0_0_0_1px_rgba(59,130,246,0.2)]"><i class="fa-solid fa-info"></i></div>';
+            }
+            openModal('msg-modal', 'msg-modal-box');
+        }
+        function closeMsgModal() { closeModal('msg-modal', 'msg-modal-box'); }
+
+        // --- Download Template (Word Document) ---
+        function downloadTemplate() {
+            const htmlContent = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head>
+                <meta charset='utf-8'>
+                <style>
+                    body { font-family: 'TH SarabunPSK', 'Sarabun', sans-serif; font-size: 16pt; }
+                    table { border-collapse: collapse; width: 100%; margin-top: 10px; border: 1px solid black; }
+                    th, td { border: 1px solid black; padding: 6px; font-size: 16pt; }
+                </style>
+            </head>
+            <body>
+                <p style="font-size: 18pt; font-weight: bold;">ชื่องาน : .....................................................................................................</p>
+                <table>
+                    <tr>
+                        <td colspan="6" style="background-color: #f2f2f2; font-weight: bold;">อุปกรณ์คุ้มครองความปลอดภัยส่วนบุคคล (PPE)</td>
+                    </tr>
+                    <tr>
+                        <td>&#9744; ป้องกันศีรษะ</td>
+                        <td>&#9744; ป้องกันตา</td>
+                        <td>&#9744; ป้องกันหู</td>
+                        <td colspan="2">&#9744; เครื่องช่วยหายใจ</td>
+                        <td>&#9744; ชุดป้องกันฝุ่น/สารเคมี</td>
+                    </tr>
+                    <tr>
+                        <td>&#9744; ถุงมือหนัง/ยาง</td>
+                        <td>&#9744; รองเท้านิรภัย</td>
+                        <td colspan="2">&#9744; เข็มขัด/เชือกนิรภัย</td>
+                        <td colspan="2">&#9744; อื่นๆ : ..............................................</td>
+                    </tr>
+                </table>
+                <br>
+                <table>
+                    <tr style="background-color: #f2f2f2; font-weight: bold; text-align: center;">
+                        <td width="20%">ขั้นตอนการทำงาน</td>
+                        <td width="40%">อันตราย</td>
+                        <td width="40%">มาตรการป้องกัน</td>
+                    </tr>
+                    <tr style="height: 50px;"><td>1.</td><td></td><td></td></tr>
+                    <tr style="height: 50px;"><td>2.</td><td></td><td></td></tr>
+                    <tr style="height: 50px;"><td>3.</td><td></td><td></td></tr>
+                    <tr style="height: 50px;"><td>4.</td><td></td><td></td></tr>
+                    <tr style="height: 50px;"><td>5.</td><td></td><td></td></tr>
+                    <tr style="height: 50px;"><td>6.</td><td></td><td></td></tr>
+                    <tr style="height: 50px;"><td>7.</td><td></td><td></td></tr>
+                </table>
+            </body>
+            </html>
+            `;
+
+            // Adding UTF-8 BOM so MS Word reads Thai characters correctly
+            const blob = new Blob(['\ufeff', htmlContent], {
+                type: 'application/msword'
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'JSA_Template.doc'; // Save as .doc for better compatibility with HTML structure
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- File Upload & Preview ---
+        function setupFileUploader() {
+            const fileInput = document.getElementById('file-upload');
+            fileInput.addEventListener('change', (e) => {
+                if(e.target.files.length > 0) processFile(e.target.files[0]);
+            });
+        }
+
+        function processFile(file) {
+            if (!file.type.match('image.*') && file.type !== 'application/pdf') {
+                showMsgModal("ไฟล์ไม่รองรับ", "กรุณาอัปโหลดไฟล์รูปภาพ (JPG, PNG) หรือ PDF เท่านั้น", "error");
+                return;
+            }
+
+            currentFile = file;
+            fileMimeType = file.type;
+            
+            document.getElementById('upload-content').classList.add('hidden');
+            const previewContainer = document.getElementById('file-preview-container');
+            previewContainer.classList.remove('hidden');
+            document.getElementById('file-name').innerText = file.name;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                fileBase64 = dataUrl.split(',')[1];
+                const safePreviewUrl = URL.createObjectURL(file);
+                
+                document.getElementById('full-preview-container').classList.replace('hidden', 'flex');
+                const fullImg = document.getElementById('full-img-preview');
+                const pdfCanvas = document.getElementById('pdf-canvas-preview');
+                const pdfLoading = document.getElementById('pdf-loading');
+                
+                if (file.type.match('image.*')) {
+                    const img = document.getElementById('image-preview');
+                    img.src = safePreviewUrl;
+                    img.classList.remove('hidden');
+                    document.getElementById('pdf-icon').classList.add('hidden');
+                    
+                    fullImg.src = safePreviewUrl;
+                    fullImg.classList.remove('hidden');
+                    pdfCanvas.classList.add('hidden');
+                } else {
+                    document.getElementById('image-preview').classList.add('hidden');
+                    document.getElementById('pdf-icon').classList.remove('hidden');
+                    
+                    fullImg.classList.add('hidden');
+                    pdfCanvas.classList.remove('hidden');
+                    pdfLoading.classList.replace('hidden', 'flex');
+                    
+                    const arrayBufferReader = new FileReader();
+                    arrayBufferReader.onload = async function() {
+                        try {
+                            const typedarray = new Uint8Array(this.result);
+                            const pdf = await pdfjsLib.getDocument(typedarray).promise;
+                            const page = await pdf.getPage(1);
+                            
+                            const containerWidth = pdfCanvas.parentElement.clientWidth;
+                            let viewport = page.getViewport({ scale: 1 });
+                            const scale = (containerWidth - 20) / viewport.width;
+                            viewport = page.getViewport({ scale: scale > 1.5 ? 1.5 : scale });
+                            
+                            const context = pdfCanvas.getContext('2d');
+                            pdfCanvas.height = viewport.height;
+                            pdfCanvas.width = viewport.width;
+                            
+                            await page.render({ canvasContext: context, viewport: viewport }).promise;
+                        } catch (error) {
+                            console.error("Error rendering PDF:", error);
+                        } finally {
+                            pdfLoading.classList.replace('flex', 'hidden');
+                        }
+                    };
+                    arrayBufferReader.readAsArrayBuffer(file);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- Status UI Updater ---
+        function setStatus(statusText, colorClass, dotColorClass) {
+            document.getElementById('status-badge').innerText = statusText;
+            document.getElementById('status-badge').className = `text-xs font-bold ${colorClass}`;
+            document.getElementById('status-dot').className = `w-2 h-2 rounded-full ${dotColorClass}`;
+        }
+
+        // --- AI Analysis Logic ---
+        async function analyzeDocument() {
+            if (!fileBase64) {
+                showMsgModal("แจ้งเตือน", "กรุณาอัปโหลดเอกสาร JSA ก่อนทำการวิเคราะห์", "error");
+                return;
+            }
+
+            const btn = document.getElementById('analyze-btn');
+            const loading = document.getElementById('loading-state');
+            btn.disabled = true;
+            loading.classList.replace('hidden', 'flex');
+            document.getElementById('empty-state').classList.replace('flex', 'hidden');
+            document.getElementById('results-container').classList.add('hidden');
+            
+            setStatus("กำลังวิเคราะห์...", "text-indigo-600", "bg-indigo-500 animate-pulse");
+
+            const rulesStr = JSON.stringify(getRulesObj(), null, 2);
+
+            const systemInstruction = `คุณคือ จป.วิชาชีพ ที่เชี่ยวชาญตรวจสอบเอกสาร JSA 
+หน้าที่คือวิเคราะห์ภาพ JSA ที่แนบมา อ้างอิงข้อมูลในเอกสารเท่านั้น ห้ามเดา ห้ามเพิ่ม
+
+1. "ppe": ดึงรายการ PPE ที่ถูกติ๊กถูก (☑) เท่านั้น 
+   - ถ้าช่องสี่เหลี่ยมด้านหน้าเป็นช่องว่าง (☐) แม้จะมีตัวหนังสือเขียนกำกับไว้ หรือพิมพ์ระบุเหตุผลอื่นๆ ก็ **ห้ามนำมาแสดงเด็ดขาด**
+   - ห้ามดึงชื่อ PPE จากตารางขั้นตอนด้านล่างมาใส่
+
+2. "equipment": ค้นหาเครื่องมือ/อุปกรณ์ที่ต้องแนบใบตรวจสภาพ
+   - ดึงเฉพาะ เครื่องมือไฟฟ้า หรือเครื่องยนต์ ที่เป็นชื่อเฉพาะ (เช่น เครื่องสแกนหาแนวท่อ, Water Jet, Gas Detector, รถขุด)
+   - ห้ามดึงคำกว้างๆ (เช่น เครื่องมือช่าง, อุปกรณ์, รถยนต์) 
+   - PPE ไม่ต้องแสดง ยกเว้น เข็มขัดนิรภัย, เชือกนิรภัย หรือ Full Body Harness
+
+3. "legal": วิเคราะห์งานใน JSA เข้าข่ายกฎหมายข้อใด อ้างอิงเกณฑ์นี้:
+${rulesStr}
+
+4. "check_sheet": สรุปเป็น Check Sheet
+
+ตอบเป็น JSON ล้วน (ไม่มี markdown หรือคำอื่นๆ) ตามรูปแบบ:
+{
+  "ppe": ["รายการ"],
+  "equipment": ["เครื่องมือ"],
+  "legal": [{ "task_type": "ชื่องาน", "required_docs": ["เอกสาร"] }],
+  "check_sheet": [{ "item": "รายการที่ต้องเช็ค", "type": "PPE|Equipment|Legal" }]
+}`;
+
+            try {
+                const payload = {
+                    contents: [{ role: "user", parts: [{ text: "วิเคราะห์และส่งผลเป็น JSON ล้วน" }, { inlineData: { mimeType: fileMimeType, data: fileBase64 } }] }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+
+                const apiKey = ""; // Collaborative environment key injection
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates.length > 0) {
+                    let jsonText = result.candidates[0].content.parts[0].text;
+                    
+                    // Cleanup JSON strings rigorously
+                    jsonText = jsonText.replace(/```json/gi, '').replace(/```/g, '').trim();
+                    const startIndex = jsonText.indexOf('{');
+                    const endIndex = jsonText.lastIndexOf('}');
+                    
+                    if (startIndex !== -1 && endIndex !== -1) {
+                        jsonText = jsonText.substring(startIndex, endIndex + 1);
+                    }
+                    
+                    const parsedData = JSON.parse(jsonText);
+                    renderResults(parsedData);
+                } else {
+                    throw new Error("AI data invalid");
+                }
+            } catch (error) {
+                console.error("API Error:", error);
+                showMsgModal("ข้อผิดพลาดระบบ", "ไม่สามารถวิเคราะห์เอกสารได้ หรือเอกสารไม่ชัดเจน กรุณาลองใหม่อีกครั้ง", "error");
+                document.getElementById('empty-state').classList.replace('hidden', 'flex');
+                setStatus("ล้มเหลว", "text-rose-600", "bg-rose-500");
+            } finally {
+                btn.disabled = false;
+                loading.classList.replace('flex', 'hidden');
+            }
+        }
+
+        // --- Render UI ---
+        function renderResults(data) {
+            setStatus("วิเคราะห์สมบูรณ์", "text-emerald-700", "bg-emerald-500");
+            
+            // Render PPE
+            const ppeList = document.getElementById('ppe-list');
+            ppeList.innerHTML = '';
+            if (data.ppe && data.ppe.length > 0) {
+                data.ppe.forEach(item => {
+                    ppeList.innerHTML += `<li class="flex items-center gap-2 text-slate-700 bg-orange-50/50 p-2 rounded-lg border border-orange-100/50"><i class="fa-solid fa-check text-orange-500"></i> ${item}</li>`;
+                });
+            } else {
+                ppeList.innerHTML = '<li class="text-slate-400 italic p-2 text-center text-xs">ไม่มีอุปกรณ์ PPE พิเศษ</li>';
+            }
+
+            // Render Equipment
+            const eqList = document.getElementById('equipment-list');
+            eqList.innerHTML = '';
+            if (data.equipment && data.equipment.length > 0) {
+                data.equipment.forEach(item => {
+                    eqList.innerHTML += `<li class="flex items-center gap-2 text-slate-700 bg-sky-50/50 p-2 rounded-lg border border-sky-100/50"><i class="fa-solid fa-clipboard-list text-sky-500"></i> ${item}</li>`;
+                });
+            } else {
+                eqList.innerHTML = '<li class="text-slate-400 italic p-2 text-center text-xs">ไม่มีเครื่องมือที่ต้องตรวจสอบใบเซอ</li>';
+            }
+
+            // Render Legal
+            const legalList = document.getElementById('legal-list');
+            legalList.innerHTML = '';
+            if (data.legal && data.legal.length > 0) {
+                data.legal.forEach(task => {
+                    let docsHtml = task.required_docs.map(doc => `<li class="text-sm ml-6 list-disc text-slate-600 py-1">${doc}</li>`).join('');
+                    legalList.innerHTML += `
+                        <div class="bg-purple-50/50 p-4 rounded-xl border border-purple-100/50">
+                            <h4 class="font-bold text-sm text-purple-900 mb-2 flex items-center gap-2"><i class="fa-solid fa-tags text-purple-400"></i> หมวดงาน: ${task.task_type}</h4>
+                            <ul class="mt-1 space-y-1">${docsHtml}</ul>
+                        </div>
+                    `;
+                });
+            } else {
+                legalList.innerHTML = '<p class="text-slate-400 italic text-sm text-center p-4">ไม่พบงานที่เข้าข่ายต้องแนบเอกสารตามกฎหมายพิเศษ</p>';
+            }
+
+            // Render Check Sheet
+            const checkBody = document.getElementById('check-sheet-body');
+            const downloadBtn = document.getElementById('download-pdf-btn');
+            checkBody.innerHTML = '';
+            if (data.check_sheet && data.check_sheet.length > 0) {
+                downloadBtn.classList.remove('hidden');
+                downloadBtn.classList.add('flex');
+                
+                data.check_sheet.forEach((chk, index) => {
+                    let icon = '<i class="fa-regular fa-square text-slate-300 text-xl transition-colors"></i>';
+                    let typeBadge = '';
+                    if(chk.type === 'PPE') typeBadge = '<span class="ml-2 text-[10px] bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">PPE</span>';
+                    else if(chk.type === 'Equipment') typeBadge = '<span class="ml-2 text-[10px] bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Eq</span>';
+                    else if(chk.type === 'Legal') typeBadge = '<span class="ml-2 text-[10px] bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Doc</span>';
+
+                    checkBody.innerHTML += `
+                        <tr class="group hover:bg-emerald-50/30 transition cursor-pointer" onclick="toggleCheck(this)">
+                            <td class="px-5 py-4 text-center check-icon">${icon}</td>
+                            <td class="px-5 py-4 text-slate-700 font-medium group-hover:text-emerald-800 transition-colors">${chk.item} ${typeBadge}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                downloadBtn.classList.add('hidden');
+                downloadBtn.classList.remove('flex');
+                checkBody.innerHTML = '<tr><td colspan="2" class="px-5 py-8 text-center text-slate-400 italic">ไม่มีข้อมูลสรุป</td></tr>';
+            }
+
+            document.getElementById('results-container').classList.replace('hidden', 'block');
+        }
+
+        // --- Interactive Check Sheet ---
+        function toggleCheck(row) {
+            const iconContainer = row.querySelector('.check-icon');
+            const textContainer = row.querySelector('td:nth-child(2)');
+            const isChecked = iconContainer.innerHTML.includes('fa-square-check');
+            
+            if(isChecked) {
+                iconContainer.innerHTML = '<i class="fa-regular fa-square text-slate-300 text-xl transition-colors"></i>';
+                row.classList.remove('bg-emerald-50');
+                textContainer.classList.remove('text-emerald-700');
+            } else {
+                iconContainer.innerHTML = '<i class="fa-solid fa-square-check text-emerald-500 text-xl drop-shadow-sm transition-colors"></i>';
+                row.classList.add('bg-emerald-50');
+                textContainer.classList.add('text-emerald-700');
+            }
+        }
+
+        // --- PDF Generation ---
+        function downloadCheckSheet() {
+            const printArea = document.getElementById('check-sheet-print-area');
+            const printTitle = document.getElementById('print-title');
+            
+            printTitle.classList.remove('hidden');
+            
+            const opt = {
+                margin:       10,
+                filename:     'PO6_Work_Permit_Check_Sheet.pdf',
+                image:        { type: 'jpeg', quality: 1.0 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(printArea).save().then(() => {
+                printTitle.classList.add('hidden');
+            });
+        }
+    </script>
+</body>
+</html>
